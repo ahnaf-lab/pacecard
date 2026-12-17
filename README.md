@@ -1,12 +1,12 @@
 # pacecard
 
-A Claude Code plugin that benchmarks each session's tool-call latency and
+A coding-agent plugin that benchmarks each session's tool-call latency and
 turnaround against your own historical baseline, rendering a live
 photo-finish racetrack in the status line showing whether you're ahead of
 or behind your typical pace. It stores per-session timing locally and
 never phones home.
 
-The latency sampler turns raw Claude Code hook events and transcript logs
+The latency sampler turns raw tool-call hook events and transcript logs
 into timestamped tool-call latency samples. Two sources are supported:
 
 - **Live hook events** (`src/liveSampler.js`, `src/hookEvent.js`) — normalizes
@@ -14,7 +14,7 @@ into timestamped tool-call latency samples. Two sources are supported:
   current session, and pairs them into `{ toolName, startTime, endTime,
   latencyMs }` samples using the process clock.
 - **Historical transcripts** (`src/transcriptSampler.js`) — parses a saved
-  Claude Code transcript (JSONL) and pairs each `tool_use` block with its
+  coding-session transcript (JSONL) and pairs each `tool_use` block with its
   matching `tool_result` by id to reconstruct latency samples with real
   timestamps, for building the historical baseline.
 
@@ -45,6 +45,32 @@ current-session snapshot and a baseline into the status-line frame.
   scale. No I/O, no clock reads, no randomness — the same inputs always
   render the same frame, which makes it easy to test and easy to re-render
   on every status-line refresh.
+
+This milestone wires the renderer into the status line itself, so the
+racetrack frame updates on every tool call instead of being something you
+have to call manually.
+
+- **Session state store** (`src/sessionState.js`) — the host agent runs each
+  hook as its own short-lived process, so there's no shared memory to hold
+  a `LiveSampler` instance across a `PreToolUse`/`PostToolUse` pair. This
+  persists the same FIFO start-time matching to one small JSON file per
+  session, and tracks the session's running sample count and total latency
+  so a current-pace snapshot survives across process boundaries too.
+- **Status-line cache** (`src/statusLineCache.js`) — the status-line
+  command runs on its own refresh cadence and has to return instantly, so
+  it never recomputes the frame itself. Rendering happens once, right when
+  a tool call finishes (which is when the latency data is available); the
+  rendered text is cached per session and the status-line command just
+  reads it back.
+- **Wiring** (`src/statusLineHook.js`, `bin/pacecard-tool-event.js`,
+  `bin/pacecard-statusline.js`) — `handleToolUseEvent` is what
+  `bin/pacecard-tool-event.js` calls for each `PreToolUse`/`PostToolUse`
+  hook event: it updates the session state, and on a completed call,
+  appends the sample to the durable store, recomputes the personal
+  baseline (excluding the in-progress session), and caches a fresh frame.
+  `readStatusLineFrame` is what `bin/pacecard-statusline.js` calls to print
+  that cached frame, falling back to both racers at the start line before
+  the session's first tool call.
 
 ## Install
 
@@ -109,6 +135,46 @@ console.log(frame);
 // past ---------------B--------------|
 // ahead of your typical pace
 ```
+
+Wiring the racetrack into an actual status line, updated on every tool
+call, is two small scripts plus settings:
+
+```js
+const { handleToolUseEvent, readStatusLineFrame } = require('./src/index.js');
+
+// Call this once per PreToolUse/PostToolUse hook event (bin/pacecard-tool-event.js
+// does exactly this, reading the hook's JSON payload from stdin).
+handleToolUseEvent(hookEventJson);
+
+// Call this on every status-line refresh (bin/pacecard-statusline.js does
+// this, reading { session_id } from stdin and printing the result).
+const frame = readStatusLineFrame(sessionId);
+console.log(frame);
+```
+
+To wire those scripts into a host agent's own hook and status-line
+settings, point the relevant hook events and the status-line command at
+them, e.g.:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [{ "matcher": "", "hooks": [{ "type": "command", "command": "node /path/to/pacecard/bin/pacecard-tool-event.js" }] }],
+    "PostToolUse": [{ "matcher": "", "hooks": [{ "type": "command", "command": "node /path/to/pacecard/bin/pacecard-tool-event.js" }] }]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "node /path/to/pacecard/bin/pacecard-statusline.js"
+  }
+}
+```
+
+Each `PreToolUse`/`PostToolUse` hook event is delivered as a JSON payload
+on stdin, and the status-line command is invoked with `{ "session_id": ... }`
+on stdin and is expected to print the frame to stdout.
+
+All on-disk state lives under `~/.pacecard` by default; set the
+`PACECARD_HOME` environment variable to use a different location.
 
 Run the test suite with:
 

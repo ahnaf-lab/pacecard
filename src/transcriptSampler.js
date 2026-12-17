@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Parse a single line of a Claude Code transcript (JSONL). Returns null
+ * Parse a single line of a coding-session transcript (JSONL). Returns null
  * for blank or malformed lines instead of throwing, since transcripts are
  * append-only logs that may contain a trailing partial line.
  */
@@ -39,7 +39,7 @@ function extractToolUseStarts(entry) {
 }
 
 /**
- * Find tool_result blocks inside a user transcript entry. Claude Code logs
+ * Find tool_result blocks inside a user transcript entry. The host agent logs
  * tool results as "user" role entries referencing the originating tool_use
  * id, with a timestamp marking when the tool call completed.
  */

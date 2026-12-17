@@ -1,7 +1,7 @@
 {
   "name": "pacecard",
   "version": "0.1.0",
-  "description": "Benchmarks Claude Code session tool-call latency against your own historical baseline in the status line.",
+  "description": "Benchmarks a coding session's tool-call latency against your own historical baseline in the status line.",
   "main": "src/index.js",
   "type": "commonjs",
   "scripts": {
@@ -13,6 +13,7 @@
     "node": ">=18"
   },
   "files": [
-    "src"
+    "src",
+    "bin"
   ]
 }

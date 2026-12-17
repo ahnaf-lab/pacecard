@@ -20,6 +20,13 @@ const {
   describeStatus,
   renderRacetrackFrame,
 } = require('./racetrack');
+const { SessionStateStore, defaultStateDir } = require('./sessionState');
+const { StatusLineCache, defaultCacheDir } = require('./statusLineCache');
+const {
+  handleToolUseEvent,
+  readStatusLineFrame,
+  DEFAULT_FRAME,
+} = require('./statusLineHook');
 
 module.exports = {
   parseHookEvent,
@@ -38,4 +45,11 @@ module.exports = {
   distanceToPosition,
   describeStatus,
   renderRacetrackFrame,
+  SessionStateStore,
+  defaultStateDir,
+  StatusLineCache,
+  defaultCacheDir,
+  handleToolUseEvent,
+  readStatusLineFrame,
+  DEFAULT_FRAME,
 };

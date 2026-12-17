@@ -4,7 +4,7 @@ const { parseHookEvent } = require('./hookEvent');
 
 /**
  * Correlates live PreToolUse / PostToolUse hook events into latency
- * samples as they stream in during the current session. Claude Code hook
+ * samples as they stream in during the current session. These hook
  * payloads don't carry a per-call id, so calls are matched FIFO within
  * each (sessionId, toolName) pair: the oldest unmatched PreToolUse for a
  * given tool is paired with the next PostToolUse for that same tool. This

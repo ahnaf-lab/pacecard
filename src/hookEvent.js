@@ -5,7 +5,7 @@ const VALID_HOOK_EVENTS = new Set(['PreToolUse', 'PostToolUse']);
 class HookEventError extends Error {}
 
 /**
- * Normalize a raw Claude Code hook payload (as delivered on stdin for
+ * Normalize a raw coding-agent hook payload (as delivered on stdin for
  * PreToolUse / PostToolUse hooks) into a plain object with consistent
  * field names. Accepts either a JSON string or an already-parsed object.
  */

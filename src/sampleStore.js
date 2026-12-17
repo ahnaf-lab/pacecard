@@ -2,7 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const os = require('node:os');
+const { pacecardHome } = require('./paths');
 
 /**
  * Default on-disk location for stored samples: a single JSONL file under
@@ -10,7 +10,7 @@ const os = require('node:os');
  * accumulate across many unrelated projects/sessions.
  */
 function defaultStorePath() {
-  return path.join(os.homedir(), '.pacecard', 'samples.jsonl');
+  return path.join(pacecardHome(), 'samples.jsonl');
 }
 
 /**
