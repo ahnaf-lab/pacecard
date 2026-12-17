@@ -8,6 +8,12 @@ const {
   extractToolResults,
   extractSamplesFromTranscript,
 } = require('./transcriptSampler');
+const { SampleStore, defaultStorePath } = require('./sampleStore');
+const {
+  computeStats,
+  computeRollingBaseline,
+  computeRollingBaselinesByTool,
+} = require('./baseline');
 
 module.exports = {
   parseHookEvent,
@@ -17,4 +23,9 @@ module.exports = {
   extractToolUseStarts,
   extractToolResults,
   extractSamplesFromTranscript,
+  SampleStore,
+  defaultStorePath,
+  computeStats,
+  computeRollingBaseline,
+  computeRollingBaselinesByTool,
 };
