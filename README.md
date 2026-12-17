@@ -32,6 +32,20 @@ past samples into "is this session fast or slow for me."
   how your pace actually shifts over time instead of being dragged down by
   very old sessions.
 
+This milestone adds the racetrack renderer: the layer that turns a
+current-session snapshot and a baseline into the status-line frame.
+
+- **Racetrack renderer** (`src/racetrack.js`) — a pure function of
+  `(current, baseline)` that renders an ASCII two-lane racetrack. Each
+  racer's "distance" is how much elapsed session time divided by its pace
+  (ms per tool call) covers — a faster personal pace covers more distance
+  in the same time, so that racer pulls ahead. Distances are scaled
+  relative to whichever racer is currently leading, so the frame is
+  always a relative photo finish rather than needing a fixed absolute
+  scale. No I/O, no clock reads, no randomness — the same inputs always
+  render the same frame, which makes it easy to test and easy to re-render
+  on every status-line refresh.
+
 ## Install
 
 ```
@@ -78,6 +92,22 @@ const baseline = computeRollingBaseline(history, {
   excludeSessionId: 'sess-123', // leave the in-progress session out of its own baseline
 });
 // baseline => { count, median, q1, q3, iqr, sessionCount, toolName: null }
+```
+
+Rendering the current session against that baseline as an ASCII racetrack:
+
+```js
+const { renderRacetrackFrame } = require('./src/index.js');
+
+const frame = renderRacetrackFrame(
+  { elapsedMs: 10000, avgLatencyMs: 100 }, // this session so far
+  { median: baseline.median },             // personal baseline pace
+  { width: 30 }
+);
+console.log(frame);
+// you  -----------------------------C|
+// past ---------------B--------------|
+// ahead of your typical pace
 ```
 
 Run the test suite with:

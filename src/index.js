@@ -14,6 +14,12 @@ const {
   computeRollingBaseline,
   computeRollingBaselinesByTool,
 } = require('./baseline');
+const {
+  computeDistance,
+  distanceToPosition,
+  describeStatus,
+  renderRacetrackFrame,
+} = require('./racetrack');
 
 module.exports = {
   parseHookEvent,
@@ -28,4 +34,8 @@ module.exports = {
   computeStats,
   computeRollingBaseline,
   computeRollingBaselinesByTool,
+  computeDistance,
+  distanceToPosition,
+  describeStatus,
+  renderRacetrackFrame,
 };
