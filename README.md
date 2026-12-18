@@ -176,6 +176,15 @@ on stdin and is expected to print the frame to stdout.
 All on-disk state lives under `~/.pacecard` by default; set the
 `PACECARD_HOME` environment variable to use a different location.
 
+This milestone adds golden-frame tests (`test/golden.test.js`): a fixed,
+hand-timed sequence of `PreToolUse`/`PostToolUse` events — one historical
+session that establishes a known baseline, then a live session's tool
+calls — is replayed through `handleToolUseEvent` with a fake clock, and
+the resulting racetrack frames are compared byte-for-byte against pinned
+expected strings. This pins the renderer's exact output (spacing, glyph
+placement, line breaks) against regressions, and separately checks that
+replaying the same fixed sequence twice is fully deterministic.
+
 Run the test suite with:
 
 ```
